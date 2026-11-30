@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ProductBrowser } from "@/components/product/ProductBrowser";
+import { ClothesRail } from "@/components/motion/ClothesRail";
 import { container } from "@/components/ui/styles";
-import { getCollection, getCollectionProducts, getCollections, summarize } from "@/lib/catalog";
+import { getCollection, getCollectionProducts, getCollections, summarize, toQuick } from "@/lib/catalog";
 import { categories, megaMenu } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -49,7 +50,15 @@ export default async function CollectionPage({ params }: Props) {
   const { slug } = await params;
   const collection = getCollection(slug);
   if (!collection) notFound();
-  const products = getCollectionProducts(slug).map(summarize);
+  const all = getCollectionProducts(slug);
+  const products = all.map(summarize);
+  // The rail shows this collection's newest in-stock pieces; the full, filterable grid follows.
+  const railPieces = all
+    .filter((p) => p.available && p.images.length)
+    .sort((a, b) => (b.publishedAt || "").localeCompare(a.publishedAt || ""))
+    .slice(0, 12)
+    .map(toQuick);
+  const showRail = railPieces.length >= 4;
   const siblings = siblingsOf(slug);
   const isCategory = categories.some((c) => c.handle === slug);
 
@@ -79,7 +88,19 @@ export default async function CollectionPage({ params }: Props) {
           </nav>
         )}
       </PageHeader>
-      <div className={`${container} py-10`}>
+      {showRail && (
+        <div className={`${container} pt-12 sm:pt-16`}>
+          <ClothesRail
+            products={railPieces}
+            kicker={`${collection.title} · newest pieces`}
+            title="On the rail"
+            href="#all-pieces"
+            cta={`See all ${products.length} pieces`}
+          />
+        </div>
+      )}
+      <div id="all-pieces" className={`${container} scroll-mt-24 py-10 ${showRail ? "mt-10 border-t border-line pt-12" : ""}`}>
+        {showRail && <h2 className="mb-6 font-display text-[2rem] leading-tight sm:text-[2.4rem]">Browse all {products.length} pieces</h2>}
         <Suspense fallback={<p className="py-20 text-center text-muted">Loading pieces…</p>}>
           <ProductBrowser products={products} showCategoryFilter={!isCategory || slug === "accessories"} />
         </Suspense>

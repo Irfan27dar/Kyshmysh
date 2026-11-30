@@ -309,6 +309,24 @@ export function LookbookHero({ looks }: { looks: HeroLook[] }) {
         </div>
       )}
 
+      {/* While zoomed on the print, offer a clear way back to the first view of the look */}
+      <AnimatePresence>
+        {open && spot > 0 && (
+          <motion.button
+            key="back-to-look"
+            type="button"
+            onClick={() => setSpot(0)}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            transition={{ duration: 0.3, delay: reduce ? 0 : 0.35, ease }}
+            className="absolute left-4 top-4 z-30 inline-flex items-center gap-2 rounded-full bg-cream/95 py-2.5 pl-3 pr-5 text-[0.75rem] font-medium uppercase tracking-[0.14em] text-ink shadow-[0_10px_30px_-12px_rgba(35,35,35,0.45)] backdrop-blur-sm transition-colors hover:bg-ink hover:text-cream sm:left-6 sm:top-6 lg:left-10"
+          >
+            <ChevronLeft width={16} height={16} /> Back to the full look
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       {/* In this look */}
       <AnimatePresence>
         {open && (
@@ -355,6 +373,15 @@ export function LookbookHero({ looks }: { looks: HeroLook[] }) {
                 </li>
               ))}
             </ol>
+            {spot > 0 && (
+              <button
+                type="button"
+                onClick={() => setSpot(0)}
+                className="mt-3 inline-flex items-center gap-1.5 text-[0.82rem] text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+              >
+                <ChevronLeft width={14} height={14} /> Back to the full look
+              </button>
+            )}
 
             <div className="mt-5">
               <ProductForm key={current.product.handle} product={current.product} onAdded={close} />
