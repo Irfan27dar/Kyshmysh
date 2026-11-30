@@ -49,7 +49,7 @@ export function RunwayCarousel({ products, kicker, title }: { products: QuickPro
     <section
       aria-roledescription="carousel"
       aria-label={title}
-      className="relative overflow-hidden rounded-[10px] bg-[#f3ede3]"
+      className="relative overflow-clip rounded-[10px] bg-[#f3ede3]"
       onKeyDown={(e) => {
         if (open) return;
         if (e.key === "ArrowRight") go(1);

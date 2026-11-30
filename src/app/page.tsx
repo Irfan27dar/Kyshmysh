@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Hero } from "@/components/home/Hero";
+import { LookbookHero, type HeroLook } from "@/components/home/LookbookHero";
+import { looks } from "@/lib/looks";
 import { Reveal } from "@/components/ui/Reveal";
 import { ArrowRight, Bloom, InstagramIcon, StarIcon } from "@/components/ui/Icons";
 import { btn, container, displayH2, eyebrow } from "@/components/ui/styles";
 import { NewsletterForm } from "@/components/layout/NewsletterForm";
-import { collectionImage, getAllProducts, getCollectionProducts, getPosts, toQuick } from "@/lib/catalog";
+import { collectionImage, getAllProducts, getCollectionProducts, getPosts, getProduct, toQuick } from "@/lib/catalog";
 import { ArchLineup } from "@/components/motion/ArchLineup";
 import { ClothesRail } from "@/components/motion/ClothesRail";
 import { RunwayCarousel } from "@/components/motion/RunwayCarousel";
@@ -37,6 +38,10 @@ function SectionHead({ kicker, title, href, cta }: { kicker: string; title: stri
 }
 
 export default function HomePage() {
+  const heroLooks: HeroLook[] = looks.flatMap((l) => {
+    const p = getProduct(l.handle);
+    return p && p.available ? [{ ...l, product: toQuick(p) }] : [];
+  });
   const newIn = getAllProducts().filter((p) => p.available && p.images.length).slice(0, 12).map(toQuick);
   const runway = getCollectionProducts("featured-products").filter((p) => p.available && p.images.length).slice(0, 6).map(toQuick);
   const arches = lineupOrder.map((k) => {
@@ -54,7 +59,7 @@ export default function HomePage() {
 
   return (
     <>
-      <Hero />
+      <LookbookHero looks={heroLooks} />
 
       {/* Values */}
       <section aria-label="What makes Kyshmysh" className="border-y border-line bg-sand/50">

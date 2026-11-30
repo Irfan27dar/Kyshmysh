@@ -13,7 +13,7 @@ import { cn } from "@/lib/format";
 
 const announcements = [
   `Free UAE delivery on orders over AED ${site.freeShippingThreshold}`,
-  "UAE orders delivered within 2 days — usually next day",
+  "UAE delivery in 2 days — often next day",
   "Small-batch prints, hand block printed in cotton",
 ];
 

@@ -60,7 +60,7 @@ export function ArchLineup({
     <motion.section
       ref={ref}
       aria-labelledby="arch-title"
-      className="relative overflow-hidden"
+      className="relative overflow-clip"
       animate={{ backgroundColor: current.tone }}
       initial={false}
       transition={{ duration: reduce ? 0 : 0.9, ease }}
