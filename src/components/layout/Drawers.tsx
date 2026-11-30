@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useStore } from "@/components/store/StoreProvider";
 import { Drawer } from "@/components/ui/Drawer";
 import { ArrowRight, ChevronDown, InstagramIcon, SearchIcon } from "@/components/ui/Icons";
@@ -54,15 +55,28 @@ function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 {group.title}
                 <ChevronDown className={cn("transition-transform duration-300", isOpen && "rotate-180")} />
               </button>
-              <ul id={panelId} hidden={!isOpen} className="grid gap-3 pb-5 pl-1">
-                {group.links.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} className="text-[1rem] text-ink-soft hover:text-rose-deep">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.ul
+                    id={panelId}
+                    key="panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="grid gap-3 overflow-hidden pl-1"
+                  >
+                    {group.links.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className="text-[1rem] text-ink-soft hover:text-rose-deep">
+                          {l.label}
+                        </Link>
+                      </li>
+                    ))}
+                    <li aria-hidden className="h-2" />
+                  </motion.ul>
+                )}
+              </AnimatePresence>
             </div>
           );
         })}

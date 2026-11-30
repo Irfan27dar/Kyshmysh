@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState, useId } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { ProductSummary } from "@/lib/types";
@@ -51,7 +51,6 @@ export function ProductBrowser({
   showCategoryFilter?: boolean;
 }) {
   const sp = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
   const state = parse(new URLSearchParams(sp.toString()));
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -100,7 +99,9 @@ export function ProductBrowser({
     }
     if (!("page" in patch)) next.delete("page");
     const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    // Native history update: Next syncs useSearchParams without a server round-trip or a page transition,
+    // so filtering animates only the grid, not the whole page.
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
   };
   const toggle = (key: "category" | "size" | "price", value: string) => {
     const cur = state[key];

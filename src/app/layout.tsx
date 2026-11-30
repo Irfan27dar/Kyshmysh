@@ -45,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             Skip to content
           </a>
           <Header />
+          {/* app/template.tsx re-mounts per route and fades each new page in. */}
           <main id="main">{children}</main>
           <Footer />
           <Drawers />

@@ -56,3 +56,10 @@ Built from three reference videos the client supplied:
 - **`ArchLineup`**: arch-topped portraits rise in a staggered row, and the section background cross-fades to the active category's print colour. Used for shop-by-category on the homepage and as the `/collections` header. Hover or focus picks the active arch. It also advances on its own while on screen, pauses on hover, and stays still with reduced motion. Colours come from `tone`/`fill` on each category in `src/lib/site.ts`.
 - **`RunwayCarousel`** ("Not a store. A runway."): one spotlit piece, neighbours scaled down and faded, a giant italic name behind, a numbered index, swipe and arrow-key support. *Quick shop* slides the piece left and opens size + add-to-bag in place. Used for the homepage store picks (`featured-products`).
 - **`ClothesRail`**: pieces hang from hooks on a rail. Hover swings and lifts a piece, dims the rest and swaps the name label. Click zooms into a quick-view dialog. Swing tags show only data-backed facts ("New" = published within 45 days of the newest product, "Sold out"). Used for homepage New in and "You may also like" on product pages.
+
+## Transitions
+
+- **Page to page:** `src/app/template.tsx` re-mounts on every path change and plays `.page-enter` (CSS, 420 ms fade and 14 px rise). It's pure CSS, so it starts the moment a page is inserted, even while a heavy grid is mounting. The first page load isn't animated. Header and footer never move.
+- **Filters, sort and load more** update the URL with `history.replaceState`, so they animate only the grid, not the whole page.
+- **Pop-ups:** drawers, the bag, search, the mega menu, the quick view, the runway panel and "In this look" all animate both in and out. Mobile menu sections slide open and shut, and product-page accordions (`<details>`) glide open in browsers that support `::details-content`.
+- React's `<ViewTransition>` was tried first, but it didn't fire for navigations in this setup, so the template approach is used instead.

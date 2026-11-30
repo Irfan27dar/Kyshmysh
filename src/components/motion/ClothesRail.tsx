@@ -154,8 +154,12 @@ function RailFocus({ product, onClose }: { product: QuickProduct; onClose: () =>
   return (
     <div className="fixed inset-0 z-[75] flex items-center justify-center p-4">
       <motion.div className="absolute inset-0 bg-cream/90 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} aria-hidden />
-      <div
+      <motion.div
         ref={panel}
+        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8, transition: { duration: 0.2, ease } }}
+        transition={{ duration: 0.35, ease }}
         role="dialog"
         aria-modal="true"
         aria-label={`${product.title} quick view`}
@@ -182,7 +186,7 @@ function RailFocus({ product, onClose }: { product: QuickProduct; onClose: () =>
             Full details <ArrowRight width={15} height={15} />
           </Link>
         </motion.div>
-      </div>
+      </motion.div>
     </div>
   );
 }
