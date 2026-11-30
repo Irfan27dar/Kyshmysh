@@ -14,6 +14,9 @@ import { RESET_HERO_EVENT } from "@/components/layout/HomeLink";
 export type HeroLook = LookDef & { product: QuickProduct };
 
 const ease = [0.22, 1, 0.36, 1] as const;
+/** Symmetric ease for the looping glide: no lurch at the start, no hard stop at the end. */
+const glide = [0.65, 0, 0.35, 1] as const;
+const GLIDE_S = 1.1;
 const AUTO_MS = 2000;
 const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
@@ -149,7 +152,7 @@ export function LookbookHero({ looks }: { looks: HeroLook[] }) {
       className="relative isolate h-[calc(100svh-104px)] min-h-[600px] max-h-[940px] overflow-clip"
       animate={{ backgroundColor: current.tint }}
       initial={false}
-      transition={{ duration: reduce ? 0 : 0.7, ease }}
+      transition={{ duration: reduce ? 0 : GLIDE_S, ease: glide }}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
       onFocusCapture={() => setHovering(true)}
@@ -168,26 +171,17 @@ export function LookbookHero({ looks }: { looks: HeroLook[] }) {
 
       {/* Giant colour word */}
       <div className="pointer-events-none absolute inset-x-0 top-[10%] -z-10 flex justify-center md:top-[7%]" aria-hidden>
-        <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatePresence initial={false}>
           <motion.p
             key={current.word}
-            className="flex font-display text-[36vw] font-medium italic leading-[0.8] tracking-[-0.03em] md:text-[27vw] xl:text-[25rem]"
+            className="absolute font-display text-[36vw] font-medium italic leading-[0.8] tracking-[-0.03em] md:text-[27vw] xl:text-[25rem]"
             style={{ color: current.deep }}
-            initial={{ opacity: 1 }}
-            animate={{ opacity: open ? 0.4 : 0.85 }}
-            exit={{ opacity: 0, transition: { duration: 0.35 } }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            animate={{ opacity: open ? 0.4 : 0.85, scale: 1 }}
+            exit={{ opacity: 0, transition: { duration: reduce ? 0 : GLIDE_S * 0.8, ease: glide } }}
+            transition={{ duration: reduce ? 0 : GLIDE_S, ease: glide }}
           >
-            {current.word.split("").map((ch, i) => (
-              <motion.span
-                key={i}
-                className="inline-block"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: "38%", filter: "blur(10px)" }}
-                animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
-                transition={{ duration: 0.7, delay: reduce ? 0 : i * 0.045, ease }}
-              >
-                {ch}
-              </motion.span>
-            ))}
+            {current.word}
           </motion.p>
         </AnimatePresence>
       </div>
@@ -215,7 +209,8 @@ export function LookbookHero({ looks }: { looks: HeroLook[] }) {
                 opacity: hidden ? 0 : ad === 3 ? 0.45 : 1,
                 filter: reduce || isCentre ? "blur(0px)" : `blur(${ad === 1 ? 1.5 : 3}px)`,
               }}
-              transition={{ duration: reduce ? 0 : 0.7, ease }}
+              // Movement glides; the blur steps once per change (animating filter every frame is what stutters).
+              transition={reduce ? { duration: 0 } : { duration: GLIDE_S, ease: glide, filter: { duration: 0 } }}
               aria-hidden={!isCentre}
             >
               <div className="relative h-full -translate-x-1/2 origin-bottom" style={{ aspectRatio: `${look.image.width} / ${look.image.height}` }}>
