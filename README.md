@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kyshmysh storefront (Next.js 16)
 
-## Getting Started
-
-First, run the development server:
+A redesign of [kyshmysh.com](https://www.kyshmysh.com): Next.js App Router, TypeScript, Tailwind v4, Framer Motion.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev -- -p 4100
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where the content comes from
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Data | Source | File |
+| --- | --- | --- |
+| 462 products, prices (AED), variants, availability, images | Live Shopify store `/products.json` + `/collections/<handle>/products.json` (30 Nov 2026) | `src/data/products.json` |
+| 34 collections | Live `/collections.json` (empty collections, e.g. `sale` and `muse`, dropped) | `src/data/collections.json` |
+| 9 journal articles | Live `/blogs/news.atom` + each article's `og:image` | `src/data/posts.json` |
+| Shipping, refund/exchange, washing, privacy, terms | Live policy pages | `src/data/policies.json` |
+| Contact details, delivery rates, free-delivery threshold, testimonials | Live homepage / contact / shipping pages | `src/lib/site.ts` |
+| Product & article photos | Shopify CDN (served through `next/image`) | — |
+| Homepage lifestyle photos | 19 Oct Al Seef shoot, enhanced with GPT Image 2.6 (Higgsfield) | `public/images/*.webp` (4K masters in `assets-src/`, kept out of git) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Refresh the catalogue: save the JSON from the live store into a folder, then
 
-## Learn More
+```bash
+python3 scripts/import_shopify.py <folder>     # products, collections, posts
+python3 scripts/import_policies.py <folder>/pages
+```
 
-To learn more about Next.js, take a look at the following resources:
+All pages read data only through `src/lib/catalog.ts`. To go live against Shopify,
+swap those functions for Storefront API queries; the components stay as they are.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Integrations: what is real and what isn't connected yet
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Checkout: real.** `/checkout` hands the bag to the live Shopify checkout through a cart permalink
+  (`https://www.kyshmysh.com/cart/<variantId>:<qty>,…`). This site never collects payment or address details
+  and never claims an order was placed.
+- **Cart, wishlist, recently viewed:** `localStorage` (`ky.cart.v1`, `ky.wishlist.v1`, `ky.recent.v1`).
+- **Customer accounts: not connected.** The login, register and reset forms validate input, then say plainly that
+  nothing was sent and link to the store's Shopify account pages. Connect them with the Shopify Customer Account API.
+- **Contact form: not connected** until `CONTACT_WEBHOOK_URL` is set. Until then it offers a pre-filled email to hello@kyshmysh.com.
+- **Newsletter: not connected** until `NEWSLETTER_WEBHOOK_URL` is set (Klaviyo, Shopify Flow, Zapier…). Until then the UI says the email wasn't saved.
+- **Size guide:** there is no size chart in the data; the size & fit panel lists the sizes and points to the measurements in each product description.
 
-## Deploy on Vercel
+## Signature motion components (`src/components/motion/`)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Built from three reference videos the client supplied:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **`ArchLineup`**: arch-topped portraits rise in a staggered row, and the section background cross-fades to the active category's print colour. Used for shop-by-category on the homepage and as the `/collections` header. Hover or focus picks the active arch. It also advances on its own while on screen, pauses on hover, and stays still with reduced motion. Colours come from `tone`/`fill` on each category in `src/lib/site.ts`.
+- **`RunwayCarousel`** ("Not a store. A runway."): one spotlit piece, neighbours scaled down and faded, a giant italic name behind, a numbered index, swipe and arrow-key support. *Quick shop* slides the piece left and opens size + add-to-bag in place. Used for the homepage store picks (`featured-products`).
+- **`ClothesRail`**: pieces hang from hooks on a rail. Hover swings and lifts a piece, dims the rest and swaps the name label. Click zooms into a quick-view dialog. Swing tags show only data-backed facts ("New" = published within 45 days of the newest product, "Sold out"). Used for homepage New in and "You may also like" on product pages.

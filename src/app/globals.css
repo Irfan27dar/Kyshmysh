@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Kyshmysh design tokens — warm neutral base, colour pulled from the prints */
+@theme {
+  --color-cream: #faf4ea;
+  --color-sand: #f1e6d4;
+  --color-linen: #e7d8c0;
+  --color-ink: #232323;
+  --color-ink-soft: #4a4540;
+  --color-muted: #6e665d;
+  --color-line: #ddd0bb;
+  --color-rose: #c8336b; /* hot pink from the logo & block prints */
+  --color-rose-deep: #a3244f;
+  --color-blush: #f6d9e1;
+  --color-gold: #b98b3e;
+  --color-gold-soft: #ead7b1;
+  --color-indigo: #34518f; /* blue block print */
+  --color-sage: #c9d6a3; /* lime/sage block print */
+  --color-success: #2f6b46;
+  --color-error: #b3261e;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-jost), "Jost", system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-marquee: marquee 40s linear infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-rose);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--color-blush);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Rich text from the store (product details, policies, articles) */
+.prose-ky {
+  color: var(--color-ink-soft);
+  line-height: 1.75;
+  font-size: 1rem;
+}
+.prose-ky > * + * {
+  margin-top: 1em;
+}
+.prose-ky h1,
+.prose-ky h2,
+.prose-ky h3,
+.prose-ky h4 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  font-weight: 500;
+  line-height: 1.2;
+  margin-top: 1.6em;
+}
+.prose-ky h2 {
+  font-size: 1.85rem;
+}
+.prose-ky h3 {
+  font-size: 1.45rem;
+}
+.prose-ky h4 {
+  font-size: 1.2rem;
+}
+.prose-ky strong {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.prose-ky ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose-ky ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.prose-ky li + li {
+  margin-top: 0.35em;
+}
+.prose-ky a {
+  color: var(--color-rose-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Hand-stamped divider used between editorial sections */
+.stamp-rule {
+  height: 10px;
+  background-image: radial-gradient(circle, var(--color-gold) 1.6px, transparent 1.8px);
+  background-size: 14px 10px;
+  background-position: center;
+  opacity: 0.55;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }

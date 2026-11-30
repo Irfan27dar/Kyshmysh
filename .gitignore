@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 4K photo masters (originals + AI-enhanced) — kept locally; the site uses public/images/*.webp
+/assets-src/
