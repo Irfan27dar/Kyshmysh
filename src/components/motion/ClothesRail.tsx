@@ -7,7 +7,7 @@ import { useCallback, useRef, useState } from "react";
 import type { QuickProduct } from "@/lib/types";
 import { ProductForm } from "@/components/product/ProductForm";
 import { useDialog } from "@/components/ui/useDialog";
-import { ArrowRight, ChevronLeft, ChevronRight, CloseIcon } from "@/components/ui/Icons";
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CloseIcon } from "@/components/ui/Icons";
 import { cn, formatPrice } from "@/lib/format";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -150,42 +150,91 @@ export function ClothesRail({
 function RailFocus({ product, onClose }: { product: QuickProduct; onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const [scrolled, setScrolled] = useState(false);
   useDialog(true, onClose, panel);
+  const extra = product.images.slice(1);
+  const extraPhotos = extra.map((img) => (
+    <div key={img.src} className="relative aspect-[3/4] overflow-hidden rounded-[10px] bg-sand">
+      <Image src={img.src} alt={img.alt} fill sizes="(min-width: 640px) 420px, 90vw" className="object-cover object-top" />
+    </div>
+  ));
   return (
-    <div className="fixed inset-0 z-[75] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-4">
       <motion.div className="absolute inset-0 bg-cream/90 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} aria-hidden />
       <motion.div
-        ref={panel}
         initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8, transition: { duration: 0.2, ease } }}
         transition={{ duration: 0.35, ease }}
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={`${product.title} quick view`}
         tabIndex={-1}
-        className="relative grid max-h-[92vh] w-full max-w-4xl gap-6 overflow-y-auto rounded-[12px] bg-cream p-5 shadow-[0_40px_80px_-30px_rgba(35,35,35,0.5)] outline-none sm:grid-cols-[1fr_1.1fr] sm:p-8"
+        className="relative flex max-h-[min(92vh,860px)] w-full max-w-4xl flex-col overflow-hidden rounded-[12px] bg-cream shadow-[0_40px_80px_-30px_rgba(35,35,35,0.5)] outline-none"
       >
-        <button type="button" onClick={onClose} data-autofocus aria-label="Close quick view" className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-cream/90 hover:bg-sand">
+        {/* The panel itself scrolls vertically: photos stack on the left, details stay pinned on the right. */}
+        <div
+          onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 40)}
+          className="grid min-h-0 gap-6 overflow-y-auto overscroll-contain p-5 sm:grid-cols-[1fr_1.1fr] sm:p-8"
+        >
+          <div className="space-y-3">
+            <Hanger />
+            <motion.div layoutId={`rail-${product.handle}`} transition={{ duration: reduce ? 0 : 0.55, ease }} className="relative aspect-[3/4] overflow-hidden rounded-[10px] bg-sand">
+              {product.images[0] && <Image src={product.images[0].src} alt={product.images[0].alt} fill sizes="(min-width: 640px) 420px, 90vw" className="object-cover object-top" />}
+            </motion.div>
+            {/* Desktop: the remaining photos stack under the first, beside the pinned details */}
+            <div className="hidden space-y-3 sm:block">{extraPhotos}</div>
+          </div>
+          <motion.div
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, delay: 0.15 }}
+            className="sm:sticky sm:top-0 sm:self-start sm:pt-10"
+          >
+            {product.category && <p className="text-[0.72rem] uppercase tracking-[0.22em] text-rose-deep">{product.category}</p>}
+            <h3 className="mt-2 font-display text-[2.2rem] leading-[1.05]">{product.title}</h3>
+            {product.excerpt && <p className="mt-3 line-clamp-3 text-[0.93rem] text-ink-soft">{product.excerpt}</p>}
+            <div className="mt-4">
+              <ProductForm product={product} onAdded={onClose} />
+            </div>
+            <Link href={`/products/${product.handle}`} className="mt-5 inline-flex items-center gap-2 text-[0.8rem] font-medium uppercase tracking-[0.16em] hover:underline underline-offset-4">
+              Full details <ArrowRight width={15} height={15} />
+            </Link>
+          </motion.div>
+          {/* Phone: details come first, then the remaining photos */}
+          {extra.length > 0 && <div className="space-y-3 sm:hidden">{extraPhotos}</div>}
+        </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          data-autofocus
+          aria-label="Close quick view"
+          className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-cream/90 shadow-sm hover:bg-sand"
+        >
           <CloseIcon />
         </button>
-        <div>
-          <Hanger />
-          <motion.div layoutId={`rail-${product.handle}`} transition={{ duration: reduce ? 0 : 0.55, ease }} className="relative aspect-[3/4] overflow-hidden rounded-[10px] bg-sand">
-            {product.images[0] && <Image src={product.images[0].src} alt={product.images[0].alt} fill sizes="(min-width: 640px) 420px, 90vw" className="object-cover object-top" />}
-          </motion.div>
-        </div>
-        <motion.div initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, delay: 0.15 }} className="sm:pt-10">
-          {product.category && <p className="text-[0.72rem] uppercase tracking-[0.22em] text-rose-deep">{product.category}</p>}
-          <h3 className="mt-2 font-display text-[2.2rem] leading-[1.05]">{product.title}</h3>
-          {product.excerpt && <p className="mt-3 line-clamp-3 text-[0.93rem] text-ink-soft">{product.excerpt}</p>}
-          <div className="mt-4">
-            <ProductForm product={product} onAdded={onClose} />
-          </div>
-          <Link href={`/products/${product.handle}`} className="mt-5 inline-flex items-center gap-2 text-[0.8rem] font-medium uppercase tracking-[0.16em] hover:underline underline-offset-4">
-            Full details <ArrowRight width={15} height={15} />
-          </Link>
-        </motion.div>
+
+        {/* Scroll cue — only when there is more to see, gone once the shopper scrolls */}
+        <AnimatePresence>
+          {extra.length > 0 && !scrolled && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.3, delay: 0.6 }}
+              className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-cream via-cream/80 to-transparent pb-4 pt-12 sm:right-auto sm:w-[47%]"
+              aria-hidden
+            >
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/85 px-3.5 py-1.5 text-[0.7rem] font-medium uppercase tracking-[0.16em] text-cream">
+                <ChevronDown width={14} height={14} className={reduce ? "" : "animate-bounce"} />
+                Scroll for {extra.length} more {extra.length === 1 ? "photo" : "photos"}
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
     </div>
   );

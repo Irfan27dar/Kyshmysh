@@ -141,7 +141,7 @@ export function toQuick(p: Product): QuickProduct {
     title: p.title,
     options: p.options,
     variants: p.variants,
-    images: p.images.slice(0, 3),
+    images: p.images.slice(0, 6),
     price: p.price,
     available: p.available,
     category: categoryKeys(p)[0] ?? null,
