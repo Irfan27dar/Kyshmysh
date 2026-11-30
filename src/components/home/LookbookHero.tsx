@@ -9,6 +9,7 @@ import type { LookDef } from "@/lib/looks";
 import { ProductForm } from "@/components/product/ProductForm";
 import { ArrowRight, ChevronLeft, ChevronRight, CloseIcon } from "@/components/ui/Icons";
 import { cn, formatPrice } from "@/lib/format";
+import { RESET_HERO_EVENT } from "@/components/layout/HomeLink";
 
 export type HeroLook = LookDef & { product: QuickProduct };
 
@@ -54,6 +55,18 @@ export function LookbookHero({ looks }: { looks: HeroLook[] }) {
   const [hovering, setHovering] = useState(false);
   const [open, setOpen] = useState(false);
   const [spot, setSpot] = useState(0);
+  const startIndex = Math.floor(n / 2);
+
+  // Logo clicked while already on the homepage: back to the first look, panel closed, camera reset.
+  useEffect(() => {
+    const reset = () => {
+      setOpen(false);
+      setSpot(0);
+      setIndex(startIndex);
+    };
+    window.addEventListener(RESET_HERO_EVENT, reset);
+    return () => window.removeEventListener(RESET_HERO_EVENT, reset);
+  }, [startIndex]);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const shopBtn = useRef<HTMLButtonElement>(null);
   const current = looks[index];

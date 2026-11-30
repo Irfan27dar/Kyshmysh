@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/components/store/StoreProvider";
+import { HomeLink } from "./HomeLink";
 import { megaMenu, primaryNav, site } from "@/lib/site";
 import { BagIcon, ChevronDown, HeartIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/ui/Icons";
 import { container } from "@/components/ui/styles";
@@ -132,9 +133,9 @@ export function Header() {
             </button>
           </div>
 
-          <Link href="/" className="justify-self-center lg:justify-self-start" aria-label="Kyshmysh — home">
+          <HomeLink className="justify-self-center lg:justify-self-start">
             <Image src="/brand/logo.png" alt="Kyshmysh" width={368} height={137} priority className="h-11 w-auto lg:h-[52px]" />
-          </Link>
+          </HomeLink>
 
           {/* Desktop nav */}
           <nav aria-label="Primary" className="hidden justify-center lg:flex">

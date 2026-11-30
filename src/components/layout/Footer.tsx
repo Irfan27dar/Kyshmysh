@@ -4,15 +4,16 @@ import { footerNav, site } from "@/lib/site";
 import { container } from "@/components/ui/styles";
 import { InstagramIcon, MailIcon, PhoneIcon } from "@/components/ui/Icons";
 import { NewsletterForm } from "./NewsletterForm";
+import { HomeLink } from "./HomeLink";
 
 export function Footer() {
   return (
     <footer className="mt-24 bg-ink text-cream/85">
       <div className={`${container} grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr] lg:gap-20`}>
         <div>
-          <Link href="/" aria-label="Kyshmysh — home" className="inline-block rounded bg-cream px-4 py-2">
+          <HomeLink className="inline-block rounded bg-cream px-4 py-2">
             <Image src="/brand/logo.png" alt="Kyshmysh" width={368} height={137} className="h-10 w-auto" />
-          </Link>
+          </HomeLink>
           <p className="mt-6 max-w-sm font-display text-[1.6rem] leading-snug text-cream">{site.tagline}</p>
           <p className="mt-3 max-w-sm text-[0.92rem] leading-relaxed text-cream/70">
             Printed cotton kaftans, dresses, kimonos and loungewear — designed in Dubai, made in small batches.
