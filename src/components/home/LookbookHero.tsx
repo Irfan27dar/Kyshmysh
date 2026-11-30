@@ -13,7 +13,7 @@ import { cn, formatPrice } from "@/lib/format";
 export type HeroLook = LookDef & { product: QuickProduct };
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const AUTO_MS = 3800;
+const AUTO_MS = 2000;
 const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
 /** Two camera targets on each look: the cut of the dress, then the print up close. */
@@ -136,7 +136,7 @@ export function LookbookHero({ looks }: { looks: HeroLook[] }) {
       className="relative isolate h-[calc(100svh-104px)] min-h-[600px] max-h-[940px] overflow-clip"
       animate={{ backgroundColor: current.tint }}
       initial={false}
-      transition={{ duration: reduce ? 0 : 0.9, ease }}
+      transition={{ duration: reduce ? 0 : 0.7, ease }}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
       onFocusCapture={() => setHovering(true)}
@@ -202,7 +202,7 @@ export function LookbookHero({ looks }: { looks: HeroLook[] }) {
                 opacity: hidden ? 0 : ad === 3 ? 0.45 : 1,
                 filter: reduce || isCentre ? "blur(0px)" : `blur(${ad === 1 ? 1.5 : 3}px)`,
               }}
-              transition={{ duration: reduce ? 0 : 0.85, ease }}
+              transition={{ duration: reduce ? 0 : 0.7, ease }}
               aria-hidden={!isCentre}
             >
               <div className="relative h-full -translate-x-1/2 origin-bottom" style={{ aspectRatio: `${look.image.width} / ${look.image.height}` }}>

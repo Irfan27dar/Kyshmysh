@@ -47,7 +47,7 @@ Nine studio cut-out looks (`public/images/looks/`, defined in `src/lib/looks.ts`
 The centred look is sharp and the others shrink and blur. The background tint and a giant colour word change with each look.
 Tapping a look zooms in and opens **In this look**, with two camera hotspots (the dress, the print up close) and add-to-bag.
 Each cut-out was checked by eye against its product photo on kyshmysh.com; a look drops out automatically if its product sells out.
-The lineup advances every 3.8 s while on screen, pauses on hover, focus or while a look is open, and stays still with reduced motion.
+The lineup advances every 2 s while on screen, pauses on hover, focus or while a look is open, and stays still with reduced motion.
 
 ## Signature motion components (`src/components/motion/`)
 
